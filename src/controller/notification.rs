@@ -1,6 +1,7 @@
 use rocket::{get, post, serde::json::Json};
 use crate::service::notification::NotificationService;
 use crate::model::subscriber::SubscriberRequest;
+use crate::model::notification::Notification;
 use bambangshop_receiver::APP_CONFIG;
 
 #[post("/subscribe/<product_type>")]
@@ -21,4 +22,13 @@ pub fn unsubscribe(product_type: &str) -> Json<SubscriberRequest> {
         name: APP_CONFIG.instance_name().clone(),
         url: my_url,
     })
+}
+
+#[post("/receive", format = "json", data = "<notification>")]
+pub fn receive(notification: Json<Notification>) -> Json<Notification> {
+    let result = NotificationService::receive_notification(notification.into_inner());
+    match result {
+        Ok(n) => Json(n),
+        Err(e) => panic!("{}", e)
+    }
 }
