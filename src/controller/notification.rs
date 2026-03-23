@@ -3,4 +3,12 @@ use crate::service::notification::NotificationService;
 use crate::model::subscriber::SubscriberRequest;
 use bambangshop_receiver::APP_CONFIG;
 
-// Handlers will go here
+#[post("/subscribe/<product_type>")]
+pub fn subscribe(product_type: &str) -> Json<SubscriberRequest> {
+    NotificationService::subscribe(product_type);
+    let my_url = format!("{}/receive", APP_CONFIG.instance_root_url());
+    Json(SubscriberRequest {
+        name: APP_CONFIG.instance_name().clone(),
+        url: my_url,
+    })
+}
