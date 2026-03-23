@@ -85,5 +85,13 @@ This is the place for you to write reflections:
 ### Mandatory (Subscriber) Reflections
 
 #### Reflection Subscriber-1
+RwLock (Read-Write Lock) allows multiple readers simultaneously but only one writer at a time, whereas Mutex only allows one thread to access the inner value at a time regardless of whether it's reading or writing. Since notifications are read frequently (e.g., listing all notifications) but written only when a new notification arrives, RwLock provides much better performance and concurrency for this use case.
+
+Rust prioritizes memory safety and preventing data races at compile-time. Allowing arbitrary mutation of global static variables (like in Java) inherently introduces a high risk of undefined behavior and data races in multi-threaded environments. Therefore, Rust enforces the use of safe wrappers like lazy_static alongside synchronization primitives such as RwLock or Mutex, or atomic types, to ensure global state mutation is explicitly thread-safe.
 
 #### Reflection Subscriber-2
+I explored src/lib.rs and noticed how it sets up the Rocket application state and configuration. It defines global constants like REQWEST_CLIENT and handles cross-origin resource sharing (CORS). It taught me how shared global HTTP clients can be configured once and reused across different services for better performance when making external API calls.
+
+The Observer pattern makes it trivially easy to plug in more subscribers. We simply spawn another receiver instance and hit the subscribe endpoint; the publisher doesn't need to be modified or restarted because it dynamically maintains the list of subscribers. Spawning multiple Main apps (publishers), however, is harder. They would need a shared database (like Redis or PostgreSQL, instead of in-memory DashMap) to know about the same subscribers, otherwise a subscriber connected to Main App 1 wouldn't get notifications from changes made in Main App 2.
+
+I added explicit examples and saved responses in the Postman collection. This documentation enhancement is extremely useful because it provides a clear API contract for anyone else working on the project, making it easier for the frontend team to integrate with the backend without needing to read the Rust code.
