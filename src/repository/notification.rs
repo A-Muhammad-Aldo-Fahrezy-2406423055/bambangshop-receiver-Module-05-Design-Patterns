@@ -14,4 +14,9 @@ impl NotificationRepository {
         notifications.push(notification.clone());
         return notification;
     }
+
+    pub fn list_all_as_string() -> Vec<String> {
+        let notifications = NOTIFICATIONS.read().unwrap();
+        return notifications.iter().map(|n| n.to_string()).collect();
+    }
 }
