@@ -7,9 +7,9 @@ use bambangshop_receiver::APP_CONFIG;
 #[post("/subscribe/<product_type>")]
 pub fn subscribe(product_type: &str) -> Json<SubscriberRequest> {
     NotificationService::subscribe(product_type);
-    let my_url = format!("{}/receive", APP_CONFIG.instance_root_url());
+    let my_url = format!("{}/receive", APP_CONFIG.get_instance_root_url());
     Json(SubscriberRequest {
-        name: APP_CONFIG.instance_name().clone(),
+        name: APP_CONFIG.get_instance_name().clone(),
         url: my_url,
     })
 }
@@ -17,9 +17,9 @@ pub fn subscribe(product_type: &str) -> Json<SubscriberRequest> {
 #[post("/unsubscribe/<product_type>")]
 pub fn unsubscribe(product_type: &str) -> Json<SubscriberRequest> {
     NotificationService::unsubscribe(product_type);
-    let my_url = format!("{}/receive", APP_CONFIG.instance_root_url());
+    let my_url = format!("{}/receive", APP_CONFIG.get_instance_root_url());
     Json(SubscriberRequest {
-        name: APP_CONFIG.instance_name().clone(),
+        name: APP_CONFIG.get_instance_name().clone(),
         url: my_url,
     })
 }
@@ -31,4 +31,10 @@ pub fn receive(notification: Json<Notification>) -> Json<Notification> {
         Ok(n) => Json(n),
         Err(e) => panic!("{}", e)
     }
+}
+
+#[get("/list")]
+pub fn list() -> Json<Vec<String>> {
+    let messages = NotificationService::list_messages();
+    Json(messages)
 }

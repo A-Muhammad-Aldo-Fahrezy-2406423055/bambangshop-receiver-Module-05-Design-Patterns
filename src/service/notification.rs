@@ -8,12 +8,12 @@ pub struct NotificationService;
 
 impl NotificationService {
     async fn subscribe_request(product_type: &str) {
-        let publisher_url = APP_CONFIG.publisher_root_url();
+        let publisher_url = APP_CONFIG.get_publisher_root_url();
         let target_url = format!("{}/notification/subscribe/{}", publisher_url, product_type);
-        let my_url = format!("{}/receive", APP_CONFIG.instance_root_url());
+        let my_url = format!("{}/receive", APP_CONFIG.get_instance_root_url());
         
         let payload = SubscriberRequest {
-            name: APP_CONFIG.instance_name().clone(),
+            name: APP_CONFIG.get_instance_name().clone(),
             url: my_url,
         };
 
@@ -31,11 +31,11 @@ impl NotificationService {
     }
 
     async fn unsubscribe_request(product_type: &str) {
-        let publisher_url = APP_CONFIG.publisher_root_url();
+        let publisher_url = APP_CONFIG.get_publisher_root_url();
         let target_url = format!("{}/notification/unsubscribe/{}?url={}/receive", 
             publisher_url, 
             product_type,
-            APP_CONFIG.instance_root_url()
+            APP_CONFIG.get_instance_root_url()
         );
 
         match REQWEST_CLIENT.post(&target_url).send().await {
@@ -52,7 +52,7 @@ impl NotificationService {
     }
 
     pub fn receive_notification(payload: Notification) -> Result<Notification, &'static str> {
-        let subscriber_name = APP_CONFIG.instance_name();
+        let subscriber_name = APP_CONFIG.get_instance_name();
         if payload.subscriber_name != *subscriber_name {
             return Err("Subscriber name mismatch");
         }
